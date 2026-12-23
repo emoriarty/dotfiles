@@ -121,3 +121,11 @@ if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null; then
   export PATH="$HOME/.rbenv/bin:$PATH"
   eval "$(rbenv init -)"
 fi
+
+if command -v starship >/dev/null; then
+  eval "$(starship init bash)"
+fi
+
+if command -v mise >/dev/null; then
+  eval "$(mise activate bash)"
+fi
