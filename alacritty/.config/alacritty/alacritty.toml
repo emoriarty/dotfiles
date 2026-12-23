@@ -18,7 +18,9 @@ family = "FiraCode Nerd Font Mono"
 style = "Bold"
 
 [terminal.shell]
-program = "/opt/homebrew/bin/tmux"
+# Find tmux on Linux and on macOS, where apps do not get the Homebrew path
+program = "/bin/sh"
+args = ["-c", "PATH=\"$PATH:/opt/homebrew/bin\"; export PATH; exec tmux"]
 
 # THEME-SWITCH-MARKER: Light theme colors
 [colors.primary]
