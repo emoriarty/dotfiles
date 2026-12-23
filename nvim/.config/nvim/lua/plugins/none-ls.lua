@@ -27,7 +27,7 @@ return {
         }),
         null_ls.builtins.formatting.rubocop.with({
           command = "bundle",
-          args = { "exec", "rubocop", "--auto-correct", "-f", "quiet", "--stderr", "--stdin", "$FILENAME" },
+          args = { "exec", "rubocop", "-a", "-f", "quiet", "--stderr", "--stdin", "$FILENAME" },
           runtime_condition = function()
             return has_gemfile()
           end,

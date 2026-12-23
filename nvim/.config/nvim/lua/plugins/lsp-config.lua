@@ -1,14 +1,16 @@
 return {
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
     lazy = false,
     config = function()
       require("mason").setup()
     end,
   },
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
     lazy = false,
+    -- It enables the installed servers, so their configuration has to be loaded first
+    dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
     opts = {
       ensure_installed = {
         "ts_ls",
@@ -17,19 +19,15 @@ return {
         "solargraph",
         "shopify_theme_ls",
       },
-      auto_install = true,
     },
   },
   {
     "neovim/nvim-lspconfig",
     lazy = false,
+    dependencies = { "hrsh7th/cmp-nvim-lsp" },
     config = function()
       -- Diagnostic signs
       local signs = { Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }
-      for type, icon in pairs(signs) do
-        local hl = "DiagnosticSign" .. type
-        vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-      end
 
       -- Diagnostic configuration
       vim.diagnostic.config({
@@ -37,33 +35,42 @@ return {
           prefix = "●",
           spacing = 4,
         },
-        signs = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = signs.Error,
+            [vim.diagnostic.severity.WARN] = signs.Warn,
+            [vim.diagnostic.severity.HINT] = signs.Hint,
+            [vim.diagnostic.severity.INFO] = signs.Info,
+          },
+        },
         underline = true,
         update_in_insert = false,
         severity_sort = true,
         float = {
           border = "rounded",
-          source = "always",
+          source = true,
           header = "",
           prefix = "",
         },
       })
 
-      -- Hover and signature help with borders
-      vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
-        border = "rounded",
-      })
-      vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, {
-        border = "rounded",
-      })
+      -- Move to another diagnostic and show its message
+      local function jump_to_diagnostic(count)
+        vim.diagnostic.jump({ count = count })
+        vim.schedule(vim.diagnostic.open_float)
+      end
 
       -- LSP attach function with buffer-local keymaps
       local on_attach = function(client, bufnr)
         local opts = { buffer = bufnr, silent = true }
 
         -- Documentation
-        vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-        vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
+        vim.keymap.set("n", "K", function()
+          vim.lsp.buf.hover({ border = "rounded" })
+        end, opts)
+        vim.keymap.set("n", "<C-k>", function()
+          vim.lsp.buf.signature_help({ border = "rounded" })
+        end, opts)
 
         -- Navigation
         vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition, opts)
@@ -77,8 +84,12 @@ return {
         vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
         -- Diagnostics
-        vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
-        vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+        vim.keymap.set("n", "[d", function()
+          jump_to_diagnostic(-1)
+        end, opts)
+        vim.keymap.set("n", "]d", function()
+          jump_to_diagnostic(1)
+        end, opts)
         vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
         vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, opts)
 
@@ -99,22 +110,30 @@ return {
         end
 
         -- Enable inlay hints if supported
-        if client.server_capabilities.inlayHintProvider and vim.lsp.inlay_hint then
+        if client.server_capabilities.inlayHintProvider then
           vim.keymap.set("n", "<leader>h", function()
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }))
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
           end, opts)
         end
       end
 
-      local capabilities = vim.lsp.protocol.make_client_capabilities()
-      capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("lsp_attach", {}),
+        callback = function(event)
+          local client = vim.lsp.get_client_by_id(event.data.client_id)
+          if client then
+            on_attach(client, event.buf)
+          end
+        end,
+      })
 
-      local lspconfig = require("lspconfig")
+      -- Server settings. mason-lspconfig enables the servers that are installed.
+      vim.lsp.config("*", {
+        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      })
 
       -- TypeScript/JavaScript
-      lspconfig.ts_ls.setup({
-        on_attach = on_attach,
-        capabilities = capabilities,
+      vim.lsp.config("ts_ls", {
         settings = {
           typescript = {
             inlayHints = {
@@ -141,16 +160,8 @@ return {
         },
       })
 
-      -- HTML
-      lspconfig.html.setup({
-        on_attach = on_attach,
-        capabilities = capabilities,
-      })
-
       -- Lua
-      lspconfig.lua_ls.setup({
-        on_attach = on_attach,
-        capabilities = capabilities,
+      vim.lsp.config("lua_ls", {
         settings = {
           Lua = {
             runtime = {
@@ -171,20 +182,12 @@ return {
       })
 
       -- Ruby (Solargraph)
-      lspconfig.solargraph.setup({
-        on_attach = on_attach,
-        capabilities = capabilities,
+      vim.lsp.config("solargraph", {
         settings = {
           solargraph = {
             diagnostics = true,
           },
         },
-      })
-
-      -- Shopify Theme
-      lspconfig.shopify_theme_ls.setup({
-        on_attach = on_attach,
-        capabilities = capabilities,
       })
     end,
   },

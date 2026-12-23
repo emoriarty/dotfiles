@@ -31,20 +31,18 @@ vim.opt.rtp:prepend(vim.env.LAZY or lazypath)
 -- ============================================================================
 -- LANGUAGE-SPECIFIC CONFIGURATION
 -- ============================================================================
--- Configure Ruby host program for Neovim's Ruby provider
--- This uses mise to find the correct Ruby interpreter for Ruby-based plugins
-vim.g.ruby_host_prog = vim.fn.trim(vim.fn.system("mise which ruby"))
-
--- Disable Node.js provider - not needed by current plugins
--- LSP servers (ts_ls, etc.) run as standalone processes and don't use this
+-- Disable the Ruby and Node.js providers - not needed by current plugins
+-- LSP servers (ts_ls, solargraph, etc.) run as standalone processes and don't use them
+vim.g.loaded_ruby_provider = 0
 vim.g.loaded_node_provider = 0
 
 -- ============================================================================
 -- GLOBAL SETTINGS
 -- ============================================================================
 -- Configure clipboard to use system clipboard for yank/paste operations
--- "unnamed" uses the system clipboard for all yank, delete, change and put operations
-vim.api.nvim_set_option("clipboard", "unnamed")
+-- "unnamedplus" uses the system clipboard for all yank, delete, change and put operations.
+-- On Linux, "unnamed" would be the mouse selection instead of the Ctrl+V clipboard.
+vim.opt.clipboard = "unnamedplus"
 
 -- ============================================================================
 -- LOAD CONFIGURATION MODULES
