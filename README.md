@@ -1,6 +1,6 @@
 # dotfiles
 
-Configuration files for Ubuntu and macOS. Each folder is a [GNU Stow](https://www.gnu.org/software/stow/) package: Stow links its files into your home folder, so an edit in one place is an edit in the other.
+Configuration files for Ubuntu and macOS. Each folder is a [GNU Stow](https://www.gnu.org/software/stow/) package: Stow links its files into your home folder, so an edit in one place is an edit in the other. To get new changes, run `git pull` in `~/dotfiles`.
 
 This repository is public. Do not add SSH keys, tokens or passwords to it.
 
@@ -23,7 +23,7 @@ This repository is public. Do not add SSH keys, tokens or passwords to it.
 
 ### Ubuntu
 
-[ubuntup](https://github.com/emoriarty/ubuntup) installs the tools, clones this repository into `~/dotfiles` and links the packages. Afterwards, follow the [Neovim](#neovim) steps below and the [manual steps in ubuntup](https://github.com/emoriarty/ubuntup#after-the-install).
+[ubuntup](https://github.com/emoriarty/ubuntup) does all of this: it installs the tools, clones this repository into `~/dotfiles`, links the packages, and installs the tmux and Neovim plugins. Follow [its README](https://github.com/emoriarty/ubuntup#usage) instead of this one. To update later, run it again.
 
 ### macOS
 
@@ -52,11 +52,15 @@ This repository is public. Do not add SSH keys, tokens or passwords to it.
    git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
    ```
 
+   To update the plugins later, press `Ctrl+s`, then `U`.
+
 ## Neovim
 
 The configuration needs Neovim 0.11.3 or later. Ubuntu 26.04 has 0.11.6.
 
 ### First run
+
+On Ubuntu, `ubuntup` already did steps 1 and 3.
 
 1. Install Node.js and Ruby, which some language servers need, and open a new terminal:
 
@@ -64,7 +68,7 @@ The configuration needs Neovim 0.11.3 or later. Ubuntu 26.04 has 0.11.6.
    mise use --global node ruby
    ```
 
-2. Open `nvim` and wait. It downloads the plugins, the language servers and the syntax parsers. `:Lazy` and `:Mason` show the progress.
+2. Open `nvim` and wait. It downloads the language servers and the syntax parsers, and the plugins if they are missing. `:Lazy` and `:Mason` show the progress.
 3. Install the formatters with `:MasonInstall stylua prettier`.
 4. For Ruby projects without a Gemfile, run `gem install rubocop`. For ERB files, run `gem install erb_lint`. Until then, Neovim shows a warning when it opens those files.
 

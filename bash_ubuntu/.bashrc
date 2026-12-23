@@ -116,6 +116,8 @@ if ! shopt -oq posix; then
   fi
 fi
 
+export EDITOR=nvim
+
 # rbenv setup
 if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null; then
   export PATH="$HOME/.rbenv/bin:$PATH"
