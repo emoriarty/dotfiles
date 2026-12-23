@@ -2,5 +2,9 @@ return {
     "iamcco/markdown-preview.nvim",
     cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
     ft = { "markdown" },
-    build = function() vim.fn["mkdp#util#install"]() end,
+    -- The plugin is lazy-loaded, so it has to be loaded before its install function exists
+    build = function(plugin)
+      require("lazy").load({ plugins = { plugin.name } })
+      vim.fn["mkdp#util#install_sync"]()
+    end,
 }
